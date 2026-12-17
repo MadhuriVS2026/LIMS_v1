@@ -1,0 +1,32 @@
+# R & D LIMS: run the whole app with `docker compose up --build`
+# Then open http://localhost:5174
+
+services:
+  backend:
+    build: ./backend-v2
+    restart: unless-stopped
+    environment:
+      # Leave JWT_SECRET_KEY unset to auto-generate one (kept in the data volume).
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
+      SAP_USE_LIVE_CLIENT: ${SAP_USE_LIVE_CLIENT:-false}
+      SAP_CPI_BASE_URL: ${SAP_CPI_BASE_URL:-}
+      SAP_CPI_USERNAME: ${SAP_CPI_USERNAME:-}
+      SAP_CPI_PASSWORD: ${SAP_CPI_PASSWORD:-}
+      SAP_INBOUND_API_KEY: ${SAP_INBOUND_API_KEY:-}
+    volumes:
+      - lims-data:/data
+    # Not published to the host: the frontend proxies /api to it.
+    expose:
+      - "8443"
+
+  frontend:
+    build: ./frontend-react
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${LIMS_PORT:-5174}:80"
+
+volumes:
+  lims-data:

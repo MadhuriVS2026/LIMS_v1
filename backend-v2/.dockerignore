@@ -1,0 +1,23 @@
+# Never bake data or secrets into the image
+lims.db
+lims.db.*
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example
+logs/
+storage/
+
+# Dev / build noise
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.agents/
+tests/
+requirements/dev.txt
+
+# One-off maintenance scripts that are not needed to run the app
+scripts/_*.py
+scripts/_*.md
+!scripts/__init__.py
